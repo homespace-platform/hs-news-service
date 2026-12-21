@@ -162,7 +162,10 @@ describe('NewsService', () => {
     expect(response).toEqual({ views: 5 });
   });
 
-  it('returns the existing page envelope for published articles', async () => {
+  it.each([
+    { latestFirst: false, sort: { featured: -1, publishedAt: -1 } },
+    { latestFirst: true, sort: { publishedAt: -1 } },
+  ])('returns the published page with latestFirst=$latestFirst', async ({ latestFirst, sort }) => {
     const article = {
       _id: 'news-1',
       title: 'Tin mới',
@@ -194,7 +197,10 @@ describe('NewsService', () => {
     };
     const service = new NewsService(model as never, {} as never);
 
-    const response = await service.findPublished(1, 12);
+    const response = await service.findPublished(1, 12, undefined, undefined, latestFirst);
+
+    expect(model.find).toHaveBeenCalledWith({ active: true, status: 'PUBLISHED' });
+    expect(query.sort).toHaveBeenCalledWith(sort);
 
     expect(response).toMatchObject({
       code: 1000,

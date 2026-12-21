@@ -21,6 +21,7 @@ export class PublicNewsController {
       Math.min(query.size, 50),
       query.category,
       query.keyword,
+      query.sort === 'publishedAt,desc',
     );
   }
 

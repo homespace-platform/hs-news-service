@@ -36,7 +36,16 @@ describe('Public news routes (e2e)', () => {
   it('keeps the public list default page size at 12', async () => {
     await request(app.getHttpServer()).get('/public/news').expect(200);
 
-    expect(news.findPublished).toHaveBeenCalledWith(1, 12, undefined, undefined);
+    expect(news.findPublished).toHaveBeenCalledWith(1, 12, undefined, undefined, false);
+  });
+
+  it('accepts publication date sorting on the public list', async () => {
+    await request(app.getHttpServer())
+      .get('/public/news')
+      .query({ size: 4, sort: 'publishedAt,desc' })
+      .expect(200);
+
+    expect(news.findPublished).toHaveBeenCalledWith(1, 4, undefined, undefined, true);
   });
 
   it('rejects public page sizes above 50', async () => {

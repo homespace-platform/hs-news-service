@@ -109,6 +109,7 @@ export class NewsService {
     size = 12,
     category?: NewsCategory,
     keyword?: string,
+    latestFirst = false,
   ): Promise<PageResponseDto<NewsSummaryResponse>> {
     const filter: NewsFilter = {
       active: true,
@@ -120,7 +121,7 @@ export class NewsService {
       filter,
       Math.max(page, 1),
       Math.min(Math.max(size, 1), 50),
-      { featured: -1, publishedAt: -1 },
+      latestFirst ? { publishedAt: -1 } : { featured: -1, publishedAt: -1 },
     );
   }
 
